@@ -1,0 +1,11 @@
+{
+  "name": "Café Cantante",
+  "short_name": "Café Cantante",
+  "description": "Letras de flamenco por palo, artista y disco.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF4E6",
+  "theme_color": "#D5213A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

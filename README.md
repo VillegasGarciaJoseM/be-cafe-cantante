@@ -1,106 +1,68 @@
-# Café Cantante - Flamenco Lyrics & Resources
+# Café Cantante — letras de flamenco
 
-**Café Cantante** is a modern web application dedicated to preserving and sharing the rich heritage of Flamenco lyrics (letras), styles (palos), and artists (autores). It scrapes data from trusted sources, organizes it in a structured database, and presents it through a beautiful, user-friendly interface.
+Web de letras de flamenco (letras, artistas, álbumes y palos). Los datos se obtienen de
+[canteytoque.es](https://www.canteytoque.es/letrastodas.htm), se normalizan a un dataset JSON y se sirven desde
+**MongoDB** mediante una API REST. Pensado para crecer hacia análisis de datos y una app móvil.
 
-## 🚀 Tech Stack
+| | |
+|---|---|
+| Frontend | React 19, Vite, Tailwind |
+| Backend | Node 22, Express 5, TypeScript, MongoDB (driver oficial), zod, OpenAPI |
+| Datos | MongoDB 7 · dataset en [data/flamenco-dataset.json](data/flamenco-dataset.json) |
+| Scraper | Node 22, TypeScript, cheerio |
+| DevOps | Docker Compose: 3 contenedores (`db`, `backend`, `frontend`) |
 
--   **Frontend**: React, Vite, Tailwind CSS (Custom Flamenco Design System)
--   **Backend**: Node.js, Express, Swagger (OpenAPI)
--   **Database**: PostgreSQL, Prisma ORM
--   **Scraper**: Node.js, Cheerio, Axios
--   **DevOps**: Docker, Docker Compose
+## Arranque rápido
 
----
-
-## 🐳 Quick Start (Docker)
-
-The easiest way to run the entire application is using Docker Compose. This will start the Database, Backend, and Frontend services automatically.
-
-1.  **Clone the repository**:
-    ```bash
-    git clone <repository-url>
-    cd be-cafe-cantante
-    ```
-
-2.  **Run with Docker Compose**:
-    ```bash
-    docker compose up --build
-    ```
-
-3.  **Access the App**:
-    -   **Frontend**: [http://localhost:5173](http://localhost:5173)
-    -   **Backend API**: [http://localhost:3000](http://localhost:3000)
-    -   **API Documentation (Swagger)**: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
-
----
-
-## 🛠 Manual Setup
-
-If you prefer to run components individually without Docker, follow these steps.
-
-### Prerequisites
--   Node.js (v18 or v20 recommended)
--   PostgreSQL installed and running locally
-
-### 1. Database Setup
-1.  Create a PostgreSQL database named `flamenco_db`.
-2.  Configure the environment variable in a `.env` file (or export it):
-    ```bash
-    export DATABASE_URL="postgresql://postgres:password@localhost:5432/flamenco_db?schema=public"
-    ```
-3.  Run migrations:
-    ```bash
-    npx prisma migrate dev
-    ```
-
-### 2. Scraper (Populate Data)
-To fetch lyrics and populate the database:
 ```bash
-# Install dependencies
-npm install
-
-# Run the scraper
-npx ts-node scraper/index.ts
-
-# Verify data
-npx ts-node verify_db.ts
+docker compose up --build
 ```
 
-### 3. Backend (API)
-The backend serves the data via a REST API.
+- Frontend: <http://localhost:5173>
+- API: <http://localhost:3000> · Swagger: <http://localhost:3000/api-docs>
+
+En el primer arranque el backend carga el dataset en Mongo automáticamente. Si 3000/5173 están ocupados:
+`BACKEND_PORT=3100 FRONTEND_PORT=5273 docker compose up --build`.
+
+### Verlo en el móvil
+
+Con el stack levantado y el móvil en la **misma wifi**, abre `http://<IP-de-tu-equipo>:5173` (en macOS: `ipconfig getifaddr en0`).
+El frontend reenvía `/api` al backend, no hace falta configurar nada más.
+
+## Regenerar los datos
+
 ```bash
-# Start the server
-npx ts-node backend/src/server.ts
+scripts/node-in-docker.sh scraper npm run scrape      # descarga la web -> data/flamenco-dataset.json
+docker compose run --rm backend npm run seed          # recarga Mongo (o borra el volumen y reinicia)
 ```
-The API will be available at `http://localhost:3000`.
 
-### 4. Frontend (UI)
-The frontend is a React application built with Vite.
+## Tests (TDD)
+
 ```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+scripts/node-in-docker.sh scraper npm test                       # scraper
+scripts/node-in-docker.sh frontend npx vitest run                # frontend
+scripts/node-in-docker.sh backend npm test                       # backend, unitarios
+docker compose --profile test run --rm --build backend-test      # backend, unitarios + integración con Mongo
 ```
-The app will be available at `http://localhost:5173`.
 
----
+> `scripts/node-in-docker.sh` ejecuta npm en un contenedor Node 22 (útil si el Node local no funciona).
 
-## 📂 Project Structure
+## Documentación
 
--   **`scraper/`**: Logic for scraping `canteytoque.es` and parsing HTML.
--   **`backend/`**: Express server, API routes (`/artists`, `/lyrics`, `/palos`), and Swagger config.
--   **`frontend/`**: React application with Tailwind CSS styling.
--   **`prisma/`**: Database schema and migrations.
--   **`docker-compose.yml`**: Orchestration for the full stack.
+Ver [docs/](docs/README.md): [arquitectura](docs/ARCHITECTURE.md) · [modelo de datos](docs/DATA_MODEL.md) ·
+[marca y diseño](docs/BRAND.md) · [matriz de dependencias](docs/DEPENDENCIES.md) · [changelog](CHANGELOG.md).
 
-## 🎨 Design System
+## Estructura
 
-The UI uses a custom color palette inspired by traditional Flamenco imagery:
--   **Flamenco Red** (`#E63946`)
--   **Deep Blue** (`#1D3557`)
--   **Gold** (`#FFD700`)
--   **Cream** (`#F1FAEE`)
+```
+scraper/    HTML de canteytoque.es -> dataset JSON normalizado
+data/       flamenco-dataset.json (contrato scraper ↔ backend)
+backend/    API REST + seed a MongoDB
+frontend/   UI web (React)
+docs/       documentación viva
+scripts/    utilidades de desarrollo
+```
+
+## Diseño visual
+
+Ver [docs/BRAND.md](docs/BRAND.md): clavel, albero, cal, azulejo y nazareno; Abril Fatface + Bricolage Grotesque + Fraunces.

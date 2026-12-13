@@ -1,18 +1,11 @@
-FROM node:20-alpine
-
+FROM node:22-slim AS dev
 WORKDIR /app
-
-RUN apk add --no-cache openssl
-
 COPY package*.json ./
-COPY prisma ./prisma/
-
-RUN npm install
-
+RUN npm install --no-audit --no-fund
 COPY . .
 
-RUN npx prisma generate
-
+FROM dev AS prod
+ENV NODE_ENV=production
 EXPOSE 3000
-
-CMD ["npx", "ts-node", "backend/src/server.ts"]
+USER node
+CMD ["npm", "start"]

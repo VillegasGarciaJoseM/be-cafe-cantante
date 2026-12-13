@@ -1,0 +1,22 @@
+{
+  "name": "cafe-cantante-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scraper de canteytoque.es -> dataset JSON normalizado de letras flamencas",
+  "type": "module",
+  "scripts": {
+    "scrape": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.0"
+  }
+}

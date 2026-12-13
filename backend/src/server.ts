@@ -1,69 +1,34 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import swaggerUi from 'swagger-ui-express';
-import swaggerJsdoc from 'swagger-jsdoc';
-import { PrismaClient } from '@prisma/client';
+import { access, readFile } from 'node:fs/promises';
+import { loadConfig } from './config.js';
+import { connect } from './db.js';
+import { parseDataset } from './domain.js';
+import { MongoCatalog } from './catalog/mongo-catalog.js';
+import { createApp } from './http/app.js';
+import { seedDatabase } from './seed/seed.js';
 
-// Import Routes
-import lyricsRoutes from './routes/lyrics';
-import artistsRoutes from './routes/artists';
-import palosRoutes from './routes/palos';
+async function main() {
+  const cfg = loadConfig();
+  const { client, db } = await connect(cfg.mongoUrl, cfg.mongoDb);
 
-const app = express();
-const prisma = new PrismaClient();
-const PORT = process.env.PORT || 3000;
+  // Primer arranque: si la base está vacía y hay dataset, se carga (así el stack son solo 3 contenedores).
+  if (cfg.seedOnStart && (await db.collection('lyrics').estimatedDocumentCount()) === 0) {
+    const exists = await access(cfg.datasetPath).then(() => true, () => false);
+    if (exists) {
+      console.log(`Base vacía: cargando ${cfg.datasetPath} ...`);
+      console.log('Seed:', await seedDatabase(db, parseDataset(JSON.parse(await readFile(cfg.datasetPath, 'utf8')))));
+    } else {
+      console.warn(`Base vacía y sin dataset en ${cfg.datasetPath}; ejecuta el scraper.`);
+    }
+  }
 
-// Middleware
-app.use(helmet());
-app.use(cors());
-app.use(morgan('dev'));
-app.use(express.json());
+  const app = createApp({ catalog: new MongoCatalog(db), corsOrigin: cfg.corsOrigin, quiet: false });
+  const server = app.listen(cfg.port, () => {
+    console.log(`API en http://localhost:${cfg.port}  ·  docs en /api-docs`);
+  });
 
-// Swagger Configuration
-const swaggerOptions = {
-    definition: {
-        openapi: '3.0.0',
-        info: {
-            title: 'Flamenco API',
-            version: '1.0.0',
-            description: 'API for Flamenco Lyrics and Resources',
-        },
-        servers: [
-            {
-                url: `http://localhost:${PORT}`,
-            },
-        ],
-    },
-    apis: ['./backend/src/routes/*.ts'], // Path to the API docs
-};
-
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
-// Health Check
-app.get('/health', (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date() });
-});
-
-// Routes
-app.use('/api/lyrics', lyricsRoutes);
-app.use('/api/artists', artistsRoutes);
-app.use('/api/palos', palosRoutes);
-
-// Error Handling Middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    console.error(err.stack);
-    res.status(500).json({ error: 'Something went wrong!' });
-});
-
-// Start Server
-if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-        console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
-    });
+  const shutdown = () => { server.close(() => { client.close().finally(() => process.exit(0)); }); };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
-export default app;
+main().catch(err => { console.error(err); process.exit(1); });

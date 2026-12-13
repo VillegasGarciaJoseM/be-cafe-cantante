@@ -1,0 +1,140 @@
+{
+ "meta": {
+  "source": "https://example.test/letras.htm",
+  "scrapedAt": "2026-01-01T00:00:00.000Z",
+  "schemaVersion": 1,
+  "counts": {
+   "artists": 2,
+   "albums": 2,
+   "palos": 2,
+   "songs": 3,
+   "lyrics": 3
+  },
+  "warnings": []
+ },
+ "artists": [
+  {
+   "slug": "camaron-de-la-isla",
+   "name": "Camarón de La Isla"
+  },
+  {
+   "slug": "terremoto",
+   "name": "Terremoto"
+  }
+ ],
+ "albums": [
+  {
+   "slug": "flamenco-vivo-camaron-de-la-isla",
+   "title": "Flamenco vivo",
+   "year": null,
+   "artistSlugs": [
+    "camaron-de-la-isla"
+   ],
+   "sourceHeader": "Flamenco vivo. Camarón de La Isla",
+   "collection": null
+  },
+  {
+   "slug": "medio-siglo-disco-1",
+   "title": "Medio siglo de cante flamenco disco 1",
+   "year": null,
+   "artistSlugs": [],
+   "sourceHeader": "Medio siglo de cante flamenco disco 1",
+   "collection": null
+  }
+ ],
+ "palos": [
+  {
+   "slug": "alegrias",
+   "name": "Alegrías"
+  },
+  {
+   "slug": "siguiriyas",
+   "name": "Siguiriyas"
+  }
+ ],
+ "songs": [
+  {
+   "id": "flamenco-vivo-camaron-de-la-isla_1-un-tiro-al-aire",
+   "number": 1,
+   "title": "Un tiro al aire",
+   "albumSlug": "flamenco-vivo-camaron-de-la-isla",
+   "artistSlugs": [
+    "camaron-de-la-isla"
+   ],
+   "paloSlug": "alegrias",
+   "paloRaw": "alegrías",
+   "notes": []
+  },
+  {
+   "id": "flamenco-vivo-camaron-de-la-isla_2-pasando-el-puente",
+   "number": 2,
+   "title": "Pasando el puente",
+   "albumSlug": "flamenco-vivo-camaron-de-la-isla",
+   "artistSlugs": [
+    "camaron-de-la-isla"
+   ],
+   "paloSlug": null,
+   "paloRaw": null,
+   "notes": [
+    "Nota: editada."
+   ]
+  },
+  {
+   "id": "medio-siglo-disco-1_1-siempre-por-los-rincones",
+   "number": 1,
+   "title": "Siempre por los rincones",
+   "albumSlug": "medio-siglo-disco-1",
+   "artistSlugs": [
+    "terremoto"
+   ],
+   "paloSlug": "siguiriyas",
+   "paloRaw": "siguiriyas",
+   "notes": []
+  }
+ ],
+ "lyrics": [
+  {
+   "songId": "flamenco-vivo-camaron-de-la-isla_1-un-tiro-al-aire",
+   "stanzas": [
+    [
+     "Dos corazones a un tiempo",
+     "están puestos en balanza"
+    ],
+    [
+     "Yo pegué un tiro al aire",
+     "cayó en la arena"
+    ]
+   ],
+   "text": "Dos corazones a un tiempo\nestán puestos en balanza\n\nYo pegué un tiro al aire\ncayó en la arena",
+   "stanzaCount": 2,
+   "lineCount": 4,
+   "wordCount": 19
+  },
+  {
+   "songId": "flamenco-vivo-camaron-de-la-isla_2-pasando-el-puente",
+   "stanzas": [
+    [
+     "A un anciano le pegué",
+     "porque me faltó en la calle"
+    ]
+   ],
+   "text": "A un anciano le pegué\nporque me faltó en la calle",
+   "stanzaCount": 1,
+   "lineCount": 2,
+   "wordCount": 10
+  },
+  {
+   "songId": "medio-siglo-disco-1_1-siempre-por-los-rincones",
+   "stanzas": [
+    [
+     "Siempre por los rincones",
+     "me ha dado por llorar"
+    ]
+   ],
+   "text": "Siempre por los rincones\nme ha dado por llorar",
+   "stanzaCount": 1,
+   "lineCount": 2,
+   "wordCount": 9
+  }
+ ]
+}
