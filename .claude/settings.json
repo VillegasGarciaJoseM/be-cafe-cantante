@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"" }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(scripts/gate.sh:*)",
+      "Bash(scripts/tests-lock.sh:*)",
+      "Bash(scripts/test-factory.sh)",
+      "Bash(python3 -m unittest discover -s .claude/hooks)"
+    ]
+  }
+}

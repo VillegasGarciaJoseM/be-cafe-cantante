@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/api/schema/stryker-core.json",
+  "testRunner": "vitest",
+  "mutate": ["src/**/*.ts", "!src/cli.ts", "!src/types.ts"],
+  "incremental": true,
+  "ignoreStatic": true,
+  "reporters": ["clear-text", "progress"],
+  "clearTextReporter": { "allowColor": false, "logTests": false, "reportTests": false },
+  "tempDirName": ".stryker-tmp",
+  "thresholds": { "high": 85, "low": 70, "break": 70 }
+}

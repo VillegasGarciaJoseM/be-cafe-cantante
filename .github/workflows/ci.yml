@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [scraper, backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tests
+        run: npm test
+        if: matrix.package != 'frontend'
+      - name: Tests (frontend)
+        run: npx vitest run
+        if: matrix.package == 'frontend'
+      - name: Tipos
+        run: npm run typecheck
+        if: matrix.package != 'frontend'
+      - name: Tipos (frontend)
+        run: npx tsc -b
+        if: matrix.package == 'frontend'
+      - name: Lint
+        run: npx eslint .
+        if: matrix.package == 'frontend'
+      - name: Build
+        run: npm run build
+        if: matrix.package == 'frontend'

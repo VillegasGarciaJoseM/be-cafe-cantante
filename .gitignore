@@ -35,3 +35,13 @@ yarn-error.log*
 
 # Scratch
 .page.tmp.htm
+
+# Fábrica (artefactos locales)
+.factory/
+.stryker-tmp/
+reports/
+__pycache__/
+*.pyc
+
+# Credenciales de MongoDB Atlas
+.env.atlas*

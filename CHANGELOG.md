@@ -5,6 +5,24 @@ Cada desarrollo añade su entrada en **[Sin publicar]**; al cerrar una versión 
 
 ## [Sin publicar]
 
+### Añadido (operaciones)
+- **MongoDB Atlas (M0)**: el dataset se ha cargado en el cluster con `npm run seed` (285 artistas, 318 álbumes, 362 palos, 3 378 canciones y letras; índices creados).
+  Credenciales en `.env.atlas` (ignorado por git y Docker); uso: `set -a; . ./.env.atlas; set +a; DOCKER_EXTRA="-e MONGO_URL -e MONGO_DB -e DATASET_PATH=/work/data/flamenco-dataset.json" scripts/node-in-docker.sh backend npm run seed`.
+- **CI/CD**: `.github/workflows/ci.yml` (tests, tipos, lint y build de scraper, backend y frontend en cada PR y push a `main`) y `render.yaml` (Blueprint de Render:
+  API Docker + sitio estático con rewrite `/api/*`, despliegue solo si el CI pasa). Ver `docs/ARCHITECTURE.md` §5b.
+- Usuario de Atlas dedicado a la API (`cafcan-be`) en `.env.atlas.production` (ignorado por git).
+- **MCP de MongoDB** (`mongodb-mcp-server`, solo lectura) registrado en el scope local de Claude Code, sin credenciales en el repo.
+
+### Añadido (fábrica spec-driven)
+- **Fábrica de agentes** ([docs/FACTORY.md](docs/FACTORY.md)): subagentes en `.claude/agents/` (`product-owner`, `architect`, `designer`, `qa-test-writer`, `developer`, `verifier`),
+  skills `/story`, `/factory` y `/tdd` en `.claude/skills/`, historias en `docs/stories/` (plantilla, backlog y métricas).
+- **Barreras**: hook `.claude/hooks/guard.py` (cada rol solo escribe en su carril; el developer no toca tests; nadie edita la fábrica salvo el humano), con 16 tests;
+  `scripts/tests-lock.sh` (congela y verifica los tests tras la fase roja) y `scripts/gate.sh` (tests, tipos, lint, tests intactos y mutación); `scripts/test-factory.sh` con sus tests.
+- **Mutación**: StrykerJS + `@stryker-mutator/vitest-runner` en backend, frontend y scraper (`stryker.config.json`, `backend/vitest.mutation.config.ts`),
+  imagen local `cafe-node-factory` (`scripts/node.Dockerfile`: `node:22-slim` + `procps`); `scripts/node-in-docker.sh` admite `NODE_IMAGE`.
+- Línea base de mutación (ejecución completa): scraper 75 %, frontend 78 %, backend 53 %; umbrales `break` 70 / 70 / 50 (solo suben).
+- `.gitignore` y `.dockerignore`: `.factory/`, `.stryker-tmp/`, `reports/`.
+
 ### Corregido
 - El desplegable del buscador de la portada se cortaba (la cabecera tenía `overflow-hidden`) y heredaba el texto crema de la cabecera oscura (sugerencias ilegibles);
   ahora la cabecera no recorta, queda por encima del resto y el desplegable y el botón de borrar fijan su color. Se oculta la «x» nativa duplicada del `type=search`.

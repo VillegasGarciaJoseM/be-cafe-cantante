@@ -1,0 +1,37 @@
+# Blueprint de Render (plan gratuito). Render → New → Blueprint → elegir este repo.
+# MONGO_URL no está aquí: se introduce a mano en el panel (sync: false) para que el secreto no entre en git.
+services:
+  - type: web
+    name: cafe-cantante-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile      # la última etapa del Dockerfile es `prod`
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass     # solo despliega si el CI de GitHub está en verde
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: MONGO_DB
+        value: cafe_cantante
+      - key: SEED_ON_START
+        value: "false"                # Atlas ya tiene los datos; el contenedor no lleva el dataset
+      - key: CORS_ORIGIN
+        value: "*"                    # la API es pública y de solo lectura
+
+  - type: web
+    name: cafe-cantante-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    routes:
+      # El cliente llama a /api en el mismo origen (como el proxy de Vite en local).
+      - type: rewrite
+        source: /api/*
+        destination: https://cafe-cantante-api.onrender.com/api/:splat
+      - type: rewrite
+        source: /*
+        destination: /index.html

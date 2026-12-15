@@ -50,7 +50,7 @@ docker compose --profile test run --rm --build backend-test      # backend, unit
 ## Documentación
 
 Ver [docs/](docs/README.md): [arquitectura](docs/ARCHITECTURE.md) · [modelo de datos](docs/DATA_MODEL.md) ·
-[marca y diseño](docs/BRAND.md) · [matriz de dependencias](docs/DEPENDENCIES.md) · [changelog](CHANGELOG.md).
+[marca y diseño](docs/BRAND.md) · [matriz de dependencias](docs/DEPENDENCIES.md) · [fábrica de agentes](docs/FACTORY.md) · [changelog](CHANGELOG.md).
 
 ## Estructura
 
@@ -59,8 +59,9 @@ scraper/    HTML de canteytoque.es -> dataset JSON normalizado
 data/       flamenco-dataset.json (contrato scraper ↔ backend)
 backend/    API REST + seed a MongoDB
 frontend/   UI web (React)
-docs/       documentación viva
-scripts/    utilidades de desarrollo
+docs/       documentación viva (+ docs/stories: historias de la fábrica)
+scripts/    utilidades de desarrollo y puerta de calidad (gate.sh, tests-lock.sh)
+.claude/    fábrica de agentes: subagentes, skills y hooks
 ```
 
 ## Diseño visual

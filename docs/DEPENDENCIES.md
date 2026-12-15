@@ -58,6 +58,7 @@ Regla de dependencias: `http/*` solo conoce la **interfaz** `catalog/types`, nun
 | `cheerio` | Parseo del HTML laxo de la web (runtime) |
 | `typescript`, `tsx`, `@types/node` | Compilación/ejecución TS (dev) |
 | `vitest` | Tests (dev) |
+| `@stryker-mutator/core`, `@stryker-mutator/vitest-runner` | Tests de mutación de la fábrica (dev); ver [FACTORY.md](FACTORY.md) |
 
 (Se usa `fetch` nativo de Node 22; ya **no** se usa `axios`.)
 
@@ -71,6 +72,7 @@ Regla de dependencias: `http/*` solo conoce la **interfaz** `catalog/types`, nun
 | `helmet`, `cors`, `morgan` | Seguridad de cabeceras, CORS, log de peticiones |
 | `swagger-ui-express` | UI de la documentación OpenAPI (la spec está en `http/openapi.ts`) |
 | `vitest`, `supertest`, `tsx`, `typescript`, `@types/*` | Tests y herramientas (dev) |
+| `@stryker-mutator/core`, `@stryker-mutator/vitest-runner` | Tests de mutación de la fábrica (dev) |
 
 Eliminados respecto a 0.1.0: `@prisma/client`, `prisma`, `axios`, `cheerio`, `swagger-jsdoc`, `ts-node` (raíz).
 
@@ -85,6 +87,7 @@ Eliminados respecto a 0.1.0: `@prisma/client`, `prisma`, `axios`, `cheerio`, `sw
 | `tailwindcss` 3, `postcss`, `autoprefixer` | Estilos |
 | `vitest` 3, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` 6 | Tests (dev) |
 | `typescript`, `eslint` (+ plugins react-hooks/refresh) | Calidad (dev) |
+| `@stryker-mutator/core`, `@stryker-mutator/vitest-runner` | Tests de mutación de la fábrica (dev) |
 
 Sin librería de estado ni de *data fetching*: bastan los hooks propios `useApi`/`useInfinite`.
 
@@ -95,3 +98,6 @@ Sin librería de estado ni de *data fetching*: bastan los hooks propios `useApi`
 | Docker / Compose | Docker 29 | Orquestación de 3 servicios (+ `backend-test`) |
 | `mongo` | 7 | Base de datos |
 | `node` | 22-slim | Backend, frontend, scraper y herramientas |
+| `cafe-node-factory` | `node:22-slim` + `procps` | Imagen local de la fábrica para StrykerJS (`scripts/node.Dockerfile`, se construye sola) |
+| `python3` (host) | 3.x | Hook `.claude/hooks/guard.py` y sus tests (solo librería estándar) |
+| `bash`, `shasum`/`sha256sum` (host) | — | `scripts/gate.sh`, `scripts/tests-lock.sh` |

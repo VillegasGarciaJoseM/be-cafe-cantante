@@ -141,6 +141,19 @@ Variables del backend: `PORT`, `MONGO_URL`, `MONGO_DB`, `DATASET_PATH`, `SEED_ON
 > existe `scripts/node-in-docker.sh <carpeta> <comando>`, que ejecuta cualquier comando npm en un contenedor
 > Node 22 con `node_modules` en un volumen Docker (sin mezclar binarios macOS/Linux).
 
+## 5b. Despliegue en producción (Render + Atlas)
+
+```
+GitHub (push a main) → CI (.github/workflows/ci.yml) ─ verde ─▶ Render despliega (autoDeployTrigger: checksPass)
+Navegador → cafe-cantante-web (Static Site) ── /api/* rewrite ──▶ cafe-cantante-api (Docker, etapa `prod`) ──▶ MongoDB Atlas (M0)
+```
+
+- Infraestructura como código: [render.yaml](../render.yaml) (Blueprint). `MONGO_URL` es `sync: false`: se pega en el panel de Render, nunca en git.
+- El frontend es estático (`npm run build` → `dist`) y Render reenvía `/api/*` al backend, así el cliente sigue llamando al mismo origen que en local.
+- Backend con `SEED_ON_START=false`: los datos viven en Atlas y se cargan a mano con `npm run seed` (ver CHANGELOG).
+- Credenciales locales en `.env.atlas*` (ignorados por git y Docker). Usuario de Atlas de la API: `cafcan-be`; la contraseña va URL-encoded en la cadena.
+- Plan gratuito: el backend se duerme a los 15 min sin tráfico (arranque en frío de 30-60 s). Atlas debe permitir `0.0.0.0/0` (Render free no tiene IP fija).
+
 ## 6. TDD y pruebas
 
 Flujo: **rojo → verde → refactor**. Cada comportamiento nuevo empieza por un test que falla.
