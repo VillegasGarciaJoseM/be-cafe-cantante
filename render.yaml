@@ -31,7 +31,7 @@ services:
       # El cliente llama a /api en el mismo origen (como el proxy de Vite en local).
       - type: rewrite
         source: /api/*
-        destination: https://cafe-cantante-api.onrender.com/api/:splat
+        destination: https://cafe-cantante-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
